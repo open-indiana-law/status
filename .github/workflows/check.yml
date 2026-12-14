@@ -1,13 +1,24 @@
+# Secondary deep check. GitHub does not run this cron on time: from
+# 2026-11-17 to 2026-12-14 it ran 71 times against about 7,858 five-minute
+# ticks (median gap about 8.6 hours). The primary alarm is Better Stack.
+# See uptime/README.md. Do not treat a green badge here as proof of uptime.
 name: check
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-      - name: Check the hosted MCP (health, a real statute, a real search)
+      - uses: actions/checkout@v5
+      - name: Self-test the checker against a local mock
+        run: ./scripts/test_check.sh
+      - name: Deep check (site, readiness, MCP initialize, one section)
         run: ./scripts/check.sh
